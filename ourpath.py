@@ -77,7 +77,11 @@ def home_admin():
 @ourpathApp.route('/home_user', methods=['GET','POST'])
 @login_required
 def home_user():
-    return render_template('home_user.html')
+    selObra = db.connection.cursor()
+    selObra.execute("SELECT * FROM obra")
+    o = selObra.fetchall()
+    selObra.close()
+    return render_template('home_user.html', obras=o)
 
 @ourpathApp.route('/sUsuario', methods=['GET','POST'])
 @login_required

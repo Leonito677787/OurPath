@@ -1,3 +1,105 @@
+{% extends'layout.html' %}
+{% block titulo %} OurPath {% endblock %}
+{% block contenido  %}
+<div class="container">
+    <!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+    <i class="fa-solid fa-tag" style="color: rgb(92, 29, 191);"></i>
+    Nuevo Articulo
+</button>
+
+<!-- Modal -->
+<div class="modal fade op-modal" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formArticulo" enctype="multipart/form-data">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- nombre -->
+          <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-tag"></i></span>
+              <input type="text" class="form-control" id="nombre" name="nombre" maxlength="150" placeholder="Nombre del artículo" required>
+            </div>
+          </div>
+
+          <!-- descripcion -->
+          <div class="mb-3">
+            <label for="descripcion" class="form-label">Descripción</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+              <input type="text" class="form-control" id="descripcion" name="descripcion" maxlength="150" placeholder="Descripción del artículo" required>
+            </div>
+          </div>
+
+          <!-- precio y stock -->
+          <div class="row">
+            <div class="col-6 mb-3">
+              <label for="precio" class="form-label">Precio</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="precio" name="precio" min="0" step="0.01" placeholder="0.00" required>
+              </div>
+            </div>
+            <div class="col-6 mb-3">
+              <label for="stock" class="form-label">Stock</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-box-seam"></i></span>
+                <input type="number" class="form-control" id="stock" name="stock" min="0" step="1" placeholder="0" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- categoria -->
+          <div class="mb-3">
+            <label for="categoria" class="form-label">Categoría</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-collection"></i></span>
+              <input type="text" class="form-control" id="categoria" name="categoria" maxlength="150" placeholder="Categoría" required>
+            </div>
+          </div>
+
+          <!-- imagen -->
+          <div class="mb-0">
+            <label for="imagen" class="form-label">Imagen</label>
+            <input type="file" class="form-control" id="imagen" name="imagen" accept="image/*">
+            <div class="form-text">Máx. 20 caracteres en el nombre del archivo.</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-op-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-op">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for o in obras}
+  <div class="col">
+    <div class="card h-100">
+      <img src="/static/img/o{{6}}" class="card-img-top" alt="...">
+      <div class="card-body">
+        <h5 class="card-title">{{o[1]}}</h5>
+        <p class="card-text">{{o[2]}}</p>
+        <h3>${{o[3]}}</h3>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+</div>
+<!-- HERO -->
+        <section class="hero section" aria-labelledby="hero-title">
+            <div class="hero-grid">
+=======
 {% extends 'layout.html' %}
 {% block titulo %}Our Path | Explora la historia de los videojuegos{% endblock %}
 {% block contenido %}
@@ -7,6 +109,7 @@
             <div class="hero-floor" aria-hidden="true"></div>
 
             <div class="hero-grid section">
+
                 <div class="hero-content reveal">
                     <p class="eyebrow">
                         <span class="status-dot" aria-hidden="true"></span>

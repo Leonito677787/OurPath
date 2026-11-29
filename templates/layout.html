@@ -25,6 +25,8 @@
     <header class="site-header" id="inicio">
         {% if current_user.is_authenticated and current_user.perfil == 'A' %}
         {% include 'components/navbar_admin.html' %}
+        {% elif current_user.is_authenticated and current_user.perfil == 'U' %}
+        {% include 'components/navbar_user.html' %}
         {% else %}
         {% include 'components/navbar.html' %}
         {% endif %}
@@ -52,21 +54,37 @@
                 {% with messages = get_flashed_messages() %}
                 {% if messages %}
                 {% for m in messages %}
-                <div class="auth-alert" role="alert">{{ m }}</div>
+                <div class="auth-alert" role="alert">
+                    {{ m }}
+                </div>
                 {% endfor %}
                 {% endif %}
                 {% endwith %}
+                 {% block body %}{% endblock %}
 
                 <label for="loginEmail">Correo electrónico</label>
                 <div class="input-shell">
                     <span>@</span>
-                    <input id="loginEmail" type="email" name="correo" placeholder="tu@email.com" autocomplete="email">
+                    <input 
+                    id="loginEmail"
+                    type="email"
+                    name="correo" 
+                    placeholder="tu@correo.com"
+                    required 
+                    autocomplete="email"
+                    >
                 </div>
 
                 <label for="loginPassword">Contraseña</label>
                 <div class="input-shell">
                     <span>◆</span>
-                    <input id="loginPassword" type="password" name="clave" placeholder="••••••••" autocomplete="current-password">
+                    <input 
+                    id="loginPassword" 
+                    type="password" 
+                    name="clave" 
+                    placeholder="••••••••" 
+                    required
+                    autocomplete="current-password">
                 </div>
 
                 <div class="form-row">

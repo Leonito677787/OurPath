@@ -5,13 +5,16 @@ from config import config
 from werkzeug.security import generate_password_hash
 from models.entities.User import User
 from models.ModelUser import ModelUser
+from flask_mail import Mail, Message
 from jinja2 import ChoiceLoader, FileSystemLoader
 import os
+import uuid
 
 
 ourpathApp = Flask(__name__)
 ourpathApp.config.from_object(config['development'])
-db         = MySQL(ourpathApp) 
+db         = MySQL(ourpathApp)
+mail       = Mail(ourpathApp)
 adminUsuarios = LoginManager(ourpathApp)
 
 @adminUsuarios.user_loader
@@ -33,9 +36,14 @@ def signup():
         regUsuario.execute("INSERT INTO usuario (nombre,correo,clave) VALUES (%s, %s, %s)", (nombre,correo,claveCifrada))
         db.connection.commit()
         regUsuario.close()
+        try:
+            enviar_bienvenida(nombre, correo)
+        except Exception as e:
+            print(f"No se pudo enviar el correo: {e}")
+        flash('Registro registrado satisfactoriamente ;)')
         return redirect(url_for('home'))
-     return render_template('home.html')
-
+     else:
+        return render_template('home.html')
 
 
 @ourpathApp.route('/signin', methods=['GET','POST'])
@@ -66,7 +74,11 @@ def signout():
 
 @ourpathApp.route('/home_admin', methods=['GET','POST'])
 def home_admin():
-    return render_template('home_admin.html')
+    selArticulo = db.connection.cursor()
+    selArticulo.execute("SELECT * FROM articulo")
+    a = selArticulo.fetchall()
+    selArticulo.close()
+    return render_template('home_admin.html', Articulos=a)
 
 @ourpathApp.route('/home_user', methods=['GET','POST'])
 def home_user():
@@ -86,12 +98,12 @@ def sUsuario():
         selUsuario.close()
         return render_template('users.html', usuarios = u)
     else:
-        return render_template('home.html') 
+        return redirect(url_for('home'))
 
 @ourpathApp.route('/uUsuario/<int:id>', methods=['GET','POST'])
 @login_required
 def uUsuario(id):
-    if request.method == ' POST' and current_user.perfil == 'A':
+    if request.method == 'POST' and current_user.perfil == 'A':
         nombre = request.form['nombre']
         correo = request.form['correo']
         perfil = request.form['perfil']
@@ -107,7 +119,7 @@ def uUsuario(id):
 @ourpathApp.route('/iUsuario', methods=['GET','POST'])
 @login_required
 def iUsuario():
-    if request.method == ' POST' and current_user.perfil == 'A':
+    if request.method == 'POST' and current_user.perfil == 'A':
         nombre = request.form['nombre']
         correo = request.form['correo']
         perfil = request.form['perfil']
@@ -118,7 +130,7 @@ def iUsuario():
         db.connection.commit()
         flash('Registro registrado satisfactoriamente ;)')
         regUsuario.close()
-        return redirect(url_for('iUsuario'))
+        return redirect(url_for('sUsuario'))
     else:
         return render_template('home.html')
 
@@ -133,14 +145,76 @@ def sArticulo():
         selectArticulo.close()
         return render_template('articulo.html', Articulos=a)
     else:
-        flash('No tiene permisos para acceder a esta pagina')
-        return redirect(url_for('home'))
+        return redirect(url_for('home_user'))
 
-    
+
+def guardar_imagen(archivo):
+    if not archivo or archivo.filename == '':
+        return None
+    extension = os.path.splitext(archivo.filename)[1].lower()
+    if extension not in ('.jpg', '.jpeg', '.png', '.webp', '.gif'):
+        return None
+    nombreArchivo = uuid.uuid4().hex[:10] + extension
+    archivo.save(os.path.join(ourpathApp.root_path, 'static', 'img', nombreArchivo))
+    return nombreArchivo
+
+
+@ourpathApp.route('/iArticulo', methods=['GET','POST'])
+@login_required
+def iArticulo():
+    if request.method == 'POST' and current_user.perfil == 'A':
+        nombre      = request.form['nombre']
+        descripcion = request.form['descripcion']
+        precio      = request.form['precio']
+        stock       = request.form['stock']
+        categoria   = request.form['categoria']
+        imagen      = guardar_imagen(request.files.get('imagen')) or ''
+        regArticulo = db.connection.cursor()
+        regArticulo.execute("INSERT INTO articulo (nombre, descripcion, precio, stock, categoria, imagen) VALUES (%s, %s, %s, %s, %s, %s)", (nombre, descripcion, precio, stock, categoria, imagen))
+        db.connection.commit()
+        regArticulo.close()
+        flash('Artículo agregado correctamente')
+    return redirect(url_for('sArticulo'))
+
+
+@ourpathApp.route('/uArticulo/<int:id>', methods=['GET','POST'])
+@login_required
+def uArticulo(id):
+    if request.method == 'POST' and current_user.perfil == 'A':
+        nombre      = request.form['nombre']
+        descripcion = request.form['descripcion']
+        precio      = request.form['precio']
+        stock       = request.form['stock']
+        categoria   = request.form['categoria']
+        imagen      = guardar_imagen(request.files.get('imagen'))
+        actArticulo = db.connection.cursor()
+        if imagen:
+            actArticulo.execute("UPDATE articulo SET nombre=%s, descripcion=%s, precio=%s, stock=%s, categoria=%s, imagen=%s WHERE id_articulo=%s", (nombre, descripcion, precio, stock, categoria, imagen, id))
+        else:
+            actArticulo.execute("UPDATE articulo SET nombre=%s, descripcion=%s, precio=%s, stock=%s, categoria=%s WHERE id_articulo=%s", (nombre, descripcion, precio, stock, categoria, id))
+        db.connection.commit()
+        actArticulo.close()
+        flash('Artículo actualizado correctamente')
+    return redirect(url_for('sArticulo'))
+
+
+@ourpathApp.route('/dArticulo/<int:id>', methods=['GET','POST'])
+@login_required
+def dArticulo(id):
+    if request.method == 'POST' and current_user.perfil == 'A':
+        delArticulo = db.connection.cursor()
+        delArticulo.execute("DELETE FROM articulo WHERE id_articulo=%s", (id,))
+        db.connection.commit()
+        delArticulo.close()
+        flash('Artículo eliminado correctamente')
+    return redirect(url_for('sArticulo'))
+
+
+
 @ourpathApp.route('/dUsuario/<int:id>', methods=['GET','POST'])
 @login_required
 def dUsuario(id):
-    if request.method == ' POST' and current_user.perfil == 'A':
+    if request.method == 'POST' and current_user.perfil == 'A':
         delUsuario = db.connection.cursor()
         delUsuario.execute("DELETE FROM usuario WHERE id=%s", (id,))
         db.connection.commit()
@@ -148,11 +222,20 @@ def dUsuario(id):
         flash('Registro eliminado correctamente')
         return redirect(url_for('sUsuario'))
     else:
-        return render_template('home')
+        return render_template('home.html')
 
-    
+def enviar_bienvenida(nombre, correo):
+    if not ourpathApp.config.get('MAIL_USERNAME') or not ourpathApp.config.get('MAIL_PASSWORD'):
+        return
+    msg = Message('¡Bienvenido a OurPath!', recipients=[correo])
+    msg.body = f"Hola {nombre}, gracias por registrarte en OurPath."
+    msg.html = f"""
+        <h2>¡Hola {nombre}!</h2>
+        <p>Gracias por registrarte en <b>Ourpath</b>.</p>
+        <p>Comunidad, tecnología y estilo, todo en una sola aplicacion.</p>
+    """
+    mail.send(msg)
 
-if __name__== '__main__':   
-    ourpathApp.run(port=8787) 
-    
 
+if __name__== '__main__':
+    ourpathApp.run(port=8787)

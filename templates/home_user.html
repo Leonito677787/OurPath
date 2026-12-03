@@ -1,28 +1,6 @@
 {% extends'layout.html' %}
 {% block titulo %} OurPath {% endblock %}
-{% block contenido  %}
-<div class="container">
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-        {% for a in Articulos %}
-  <div class="col">
-    <div class="card h-100">
-      <img src="{{url_for('static', filename= 'img/' +a[6]) }}" class="card-img-top" alt="{{ a[0] }}" style="height: 220px; object-fit: cover;">
-      <div class="card-body d-flex flex-column">
-        <h5 class="card-title">{{a[1]}}</h5>
-        <p class="card-text fles-grow">{{a[2]}}</p>
-        <h3>${{a[3]}}</h3>
-      </div>
-            <span class="badge bg-primary">{{a[4]}}</span>
-            <span class="badge bg-primary">{{a[5]}}</span>
-    </div>
-  </div>
-  {% endfor %}
-</div>
-
-</div>
-<!-- HERO -->
-        <section class="hero section" aria-labelledby="hero-title">
-            <div class="hero-grid">
+{% block contenido %}
 
         <!-- HERO -->
         <section class="hero" aria-labelledby="hero-title">
@@ -476,6 +454,39 @@
                         <a href="#marketplace">Ver artículo →</a>
                     </div>
                 </article>
+            </div>
+        </section>
+
+                <!-- ARTÍCULOS -->
+        <section class="marketplace section" id="articulos" aria-labelledby="articulos-title">
+            <div class="section-heading reveal">
+                <div>
+                    <p class="eyebrow">04.1 / ARTÍCULOS</p>
+                    <h2 id="articulos-title">Recién publicados.</h2>
+                </div>
+
+            </div>
+
+            <div class="product-grid">
+                {% for a in Articulos %}
+                <article class="product-card reveal">
+                    <div class="product-image">
+                        <img src="{{ url_for('static', filename='img/' ~ a[6]) }}"
+                             alt="{{ a[1] }}"
+                             loading="lazy">
+                        <span>{{ 'DISPONIBLE' if a[4] > 0 else 'AGOTADO' }}</span>
+                    </div>
+                    <div class="product-info">
+                        <small>{{ a[5]|upper }} / STOCK {{ a[4] }}</small>
+                        <h3>{{ a[1] }}</h3>
+                        <p>{{ a[2] }}</p>
+                        <strong>${{ "{:,.2f}".format(a[3]) }} MXN</strong>
+                        <a href="#articulos">Ver artículo →</a>
+                    </div>
+                </article>
+                {% else %}
+                <p>Aún no hay artículos publicados.</p>
+                {% endfor %}
             </div>
         </section>
 

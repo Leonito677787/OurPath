@@ -51,6 +51,7 @@
             </div>
 
             <form class="auth-form" action="{{ url_for('signin') }}" method="post" novalidate>
+                {% if not current_user.is_authenticated %}
                 {% with messages = get_flashed_messages() %}
                 {% if messages %}
                 {% for m in messages %}
@@ -60,17 +61,18 @@
                 {% endfor %}
                 {% endif %}
                 {% endwith %}
+                {% endif %}
                  {% block body %}{% endblock %}
 
                 <label for="loginEmail">Correo electrónico</label>
                 <div class="input-shell">
                     <span>@</span>
-                    <input 
+                    <input
                     id="loginEmail"
                     type="email"
-                    name="correo" 
+                    name="correo"
                     placeholder="tu@correo.com"
-                    required 
+                    required
                     autocomplete="email"
                     >
                 </div>
@@ -78,11 +80,11 @@
                 <label for="loginPassword">Contraseña</label>
                 <div class="input-shell">
                     <span>◆</span>
-                    <input 
-                    id="loginPassword" 
-                    type="password" 
-                    name="clave" 
-                    placeholder="••••••••" 
+                    <input
+                    id="loginPassword"
+                    type="password"
+                    name="clave"
+                    placeholder="••••••••"
                     required
                     autocomplete="current-password">
                 </div>
